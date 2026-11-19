@@ -48,3 +48,16 @@ vim.api.nvim_create_autocmd("FileType", {
     end, vim.tbl_extend("force", opts, { desc = "References (gtags)" }))
   end,
 })
+
+-- Trim only the line being edited when leaving Insert mode.
+vim.api.nvim_create_autocmd("InsertLeave", {
+  group = vim.api.nvim_create_augroup("melo_trim_insert_line", { clear = true }),
+  callback = function(args)
+    local row = vim.api.nvim_win_get_cursor(0)[1] - 1
+    local line = vim.api.nvim_buf_get_lines(args.buf, row, row + 1, false)[1]
+    local trailing = line and line:find("[ \t]+$")
+    if trailing then
+      vim.api.nvim_buf_set_text(args.buf, row, trailing - 1, row, #line, {})
+    end
+  end,
+})
